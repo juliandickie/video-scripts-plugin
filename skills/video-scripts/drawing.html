@@ -195,7 +195,7 @@ $("vs-open").innerHTML=h+"</div>";
 $("vs-open").querySelectorAll("input[data-h]").forEach(r=>r.onchange=()=>{S.hook=+r.getAttribute("data-h");update();});}
 function renderSugs(){if(stage!=="polish"||!sugs.length){$("vs-sugs").innerHTML="";return;}
 let h='<div class="vs-card"><div class="vs-k">Suggested changes · '+S.keep.filter(Boolean).length+" of "+sugs.length+" kept. Untick any you do not want.</div>";
-sugs.forEach((s,i)=>{const where=s.op==="replace"?(String(s.text||"").trim()?"Replace line "+s.line:"Cut line "+s.line):(+s.line||0)<1?"Add at the start":"Add after line "+s.line;
+sugs.forEach((s,i)=>{const ln=parseInt(s.line,10)||0,where=s.op==="replace"?(String(s.text||"").trim()?"Replace line "+ln:"Cut line "+ln):ln<1?"Add at the start":"Add after line "+ln;
 h+='<label style="display:flex;gap:10px;padding:10px 0;border-top:0.5px solid var(--border,#e3e1da)"><input type="checkbox" data-i="'+i+'"'+(S.keep[i]?" checked":"")+' style="margin-top:5px;width:16px;height:16px;flex:none"><span style="flex:1;min-width:0"><span class="vs-chip">'+(i+1)+'</span><span class="vs-k">'+(P(s.part)?esc(P(s.part).name)+" · ":"")+where+'</span><span style="display:block;font-size:15px;margin-top:2px">'+marks(s.text||"")+"</span>"+(s.why?'<span class="vs-k" style="display:block">'+marks(s.why)+"</span>":"")+"</span></label>";});
 $("vs-sugs").innerHTML=h+"</div>";
 $("vs-sugs").querySelectorAll("input[data-i]").forEach(c=>c.onchange=()=>{S.keep[+c.getAttribute("data-i")]=c.checked;update();});}

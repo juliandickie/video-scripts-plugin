@@ -262,7 +262,7 @@ For something with a start date, such as a book, a program or a new service, pla
 
 ## The drawing
 
-Show the drawing at every step. Read [drawing.html](drawing.html) from this skill's folder. Change nothing in it except the JSON inside `<script type="application/json" id="vs-data">`. Keep that JSON valid, with double quotes and no trailing commas, and write `<\/` for any `</` inside text.
+Show the drawing at every step. Read [drawing.html](drawing.html) from this skill's folder. Change nothing in it except the JSON inside `<script type="application/json" id="vs-data">`. Write every `<` inside a JSON string as `\u003c`, so no line can close the data block. Keep that JSON valid, with double quotes and no trailing commas, and write `<\/` for any `</` inside text.
 
 A Method video is drawn as a bridge. The other types are drawn as a row of parts, in order.
 
