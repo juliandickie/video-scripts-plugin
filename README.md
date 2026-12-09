@@ -78,4 +78,4 @@ Julian Dickie, Pro Marketing - [github.com/juliandickie](https://github.com/juli
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Section 133 of the Health Practitioner Regulation National Law, quoted in `skills/video-scripts/ahpra-rules.md`, is Queensland legislation under its own CC BY 4.0 licence.
