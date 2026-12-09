@@ -1,0 +1,229 @@
+<div class="vs" id="vs">
+<h2 class="sr-only">A short video script shown part by part. Each part is marked strong, weak or missing. A Method video is drawn as a bridge from the client's problem to the result they want.</h2>
+<style>
+.vs{color:var(--text-primary,#1f1f1f);font-family:var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);font-size:14px;line-height:1.6;padding:.5rem 0}
+.vs .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vs-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.vs-pill{font-size:12px;padding:2px 10px;border-radius:999px;border:0.5px solid var(--border-strong,#c9c7bf);color:var(--text-secondary,#5f5e5a)}
+.vs-pill.on{color:var(--text-primary,#1f1f1f);border-color:var(--text-primary,#1f1f1f)}
+.vs button{font:inherit;font-size:13px;padding:5px 12px;border-radius:var(--radius,8px);border:0.5px solid var(--border-strong,#c9c7bf);background:transparent;color:var(--text-primary,#1f1f1f);cursor:pointer}
+.vs button.on{background:var(--bg-neutral,#f1efe8);border-color:var(--text-primary,#1f1f1f)}
+.vs-card{background:var(--surface-1,#fff);border:0.5px solid var(--border,#e3e1da);border-radius:12px;padding:12px 16px;margin:10px 0}
+.vs-k{font-size:12px;color:var(--text-secondary,#5f5e5a)}
+.vs-chip{display:inline-block;font-size:12px;padding:0 8px;border-radius:999px;border:0.5px solid currentColor;margin:0 6px 2px 0;white-space:nowrap}
+.vs-ln{display:flex;gap:10px;padding:6px 8px;border-left:3px solid transparent;border-radius:0}
+.vs-ln.sel{background:var(--bg-neutral,#f1efe8)}
+.vs-ln .n{color:var(--text-secondary,#5f5e5a);font-size:12px;min-width:18px;padding-top:2px}
+.vs-ln .t{flex:1;min-width:0;font-size:15px}
+.vs-ph{color:var(--text-warning,#854f0b);border-bottom:1px dashed currentColor}
+.vs .part{cursor:pointer}.vs .part:focus{outline:none}.vs .part:focus-visible rect{stroke-width:2.5}
+.vs-strip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.vs .vs-beat{flex:1 1 120px;min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:10px;line-height:1.45}
+.vs-beat .h{font-size:12px;font-weight:500}
+.vs-beat .b{font-size:13px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+</style>
+<div id="vs-head"></div>
+<div class="vs-row" id="vs-steps"></div>
+<div class="vs-row" id="vs-types"></div>
+<div id="vs-score"></div>
+<svg id="vs-svg" width="100%" viewBox="0 0 680 290" role="img" aria-label="Script bridge"></svg>
+<div class="vs-strip" id="vs-strip"></div>
+<div id="vs-panel"></div>
+<div id="vs-check"></div>
+<div id="vs-open"></div>
+<div id="vs-sugs"></div>
+<div id="vs-script"></div>
+<div class="vs-row" id="vs-actions"></div>
+</div>
+<script type="application/json" id="vs-data">
+{"stage":"learn","type":"expect","title":"","actions":[{"label":"Help me pick a video","prompt":"Help me pick my first video"}]}
+</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('vs-data').textContent);
+const B=(k,name,need,test,tip)=>({k,name,need,test,tip});
+const TYPES={
+story:{name:"Story",who:"for someone who hasn't noticed the problem yet",beats:[
+B("scene","Scene","A moment the viewer has lived, told in \"you\", or a moment from your working day. It starts in sentence one.","Would they think \"that's me\"?","Specific and ordinary works better than dramatic."),
+B("turn","Turn","The moment something isn't right, or the thing they've been putting up with.","Would they recognise the detail?","One detail is enough."),
+B("lesson","Lesson","The one idea the story shows. This is where the problem gets its name.","Is it one true idea, said plainly?","One sentence, not a lecture."),
+B("cta","Next step","A soft step for someone who has only just noticed, such as following along or a free guide.","Does it fit how ready they are?","Not a hard sell yet.")],
+early:[["Scene in sentence 1","scene",0],["Turn by sentence 4","turn",3]]},
+reframe:{name:"Reframe",who:"for someone who knows the symptom but not the cause",beats:[
+B("belief","Their belief","What they think the problem is, or the fix they're trying, in their words. Sentence one.","Would they say this out loud?","Use a belief people really hold."),
+B("flip","The flip","What the problem often is instead.","Is it a real, deeper cause?","Say \"often\" or \"can be\", never \"always\"."),
+B("why","Why","The reason or the evidence, something they can picture or check. This is your proof.","Could they check it or picture it?","A plain explanation, a demonstration or a study."),
+B("shift","The shift","What to do about the real problem, in general terms.","Is there one clear first move?","Keep it general. Advice for one person belongs in a visit."),
+B("cta","Next step","A free guide or a first step that follows from the shift.","Does it follow from the shift?","\"Comment MOVE for the plan.\"")],
+early:[["Belief in sentence 1","belief",0],["Flip by sentence 3","flip",2]]},
+quick:{name:"Quick win",who:"for someone who knows the problem but isn't looking for help yet",beats:[
+B("hook","Hook","The problem in their words, with the promise of something to try.","Would they say this about themselves?","\"If your back stiffens at your desk, try this.\""),
+B("win","The win","The one thing to try, named by sentence two.","Could they do it today?","One thing, not a list."),
+B("how","How","How to do it, in two or three plain steps.","Could they do it while watching?","Show it on camera if you can."),
+B("why","Why it may help","The reason it may help. This is your proof.","Is the reason plain and true?","Say \"may help\", and only with evidence."),
+B("cta","Next step","When to get it checked, then a booking or a guide.","Is it honest about when the quick win isn't enough?","\"If it keeps coming back, get it assessed.\"")],
+early:[["Problem in sentence 1","hook",0],["The win by sentence 2","win",1]]},
+method:{name:"Method",who:"for someone choosing who to see",beats:[
+B("pain","Pain hook","The problem your client feels, in the words they use for it. Sentence one.","Would your client say this about themselves?","Use the words from their first call or message, not your diagnosis."),
+B("payoff","Payoff","What changes for them, or the goal they're after.","Can they picture it?","Specific and true. A registered health practitioner names the goal and never promises the result."),
+B("method","Method","Your approach, with a name, teased before you explain it.","Does it make them ask how?","A plain name works, like \"the desk reset\"."),
+B("how","How it works","Two to four plain steps that explain the method.","Could they picture each step?","Say what happens, not what it will fix."),
+B("proof","Proof","Why they can believe it, something they can see or check.","Could they see it or check it?","Show it on camera, name the research, or state your experience as fact."),
+B("cta","Next step","One step that follows from the method, a guide to learn more or a booking to tailor it.","Does the step follow from the method?","\"Comment RESET for the sheet.\"")],
+early:[["Hook in sentence 1","pain",0],["Payoff by sentence 4","payoff",3],["Method by sentence 4","method",3]]},
+expect:{name:"What to expect",who:"for someone ready to book, with questions first",beats:[
+B("question","Their question","The question or worry they have before booking, in their words. Sentence one.","Do people really ask this?","Take it from real enquiries."),
+B("steps","What happens","The visit in order, in two to four plain steps.","Could they picture walking through it?","Plain words, no jargon."),
+B("practical","Practical things","Time, cost or rebates if you publish them, and what to bring or wear.","Is anything left they'd still have to ask?","Real numbers, or brackets until you have them, unless a rule says no price."),
+B("fit","Who it suits","Who the visit is for, and when to see someone else first.","Is it honest about both?","Be honest about who it suits. For a rental, describe only the home. For any home, never rule anyone out by age, family or another protected attribute."),
+B("cta","Next step","How to book, and what happens after.","Is it the exact step?","\"Book through the link in my bio.\"")],
+early:[["Question in sentence 1","question",0],["First step by sentence 3","steps",2]]}};
+const ORDER=["story","reframe","quick","method","expect"];
+const EX={
+story:{lines:[["It's three o'clock, and you stand up from your desk.","scene"],["Your back takes a second to follow.","scene"],["You stretch, sit back down, and by tomorrow it happens again.","turn"],["Stiffness that builds over a workday is common when you sit for long stretches.","lesson"],["If that sounds like your afternoons, follow along, because this week I'm covering what we look at first.","cta"]]},
+reframe:{lines:[["If your back aches every afternoon, you might think the answer is a better chair.","belief"],["A good chair can help, but sitting still for hours can be the bigger factor.","flip"],["Muscles and joints that stay in one position for long stretches tend to stiffen, whatever you sit on.","why"],["So the first change to try is breaking up the sitting.","shift"],["Comment MOVE and I'll send you a simple plan for breaking up your workday.","cta"]]},
+quick:{lines:[["If your lower back stiffens at your desk, try this before your next meeting.","hook"],["It's a thirty-second reset you can do without leaving your chair.","win"],["Sit tall, put your hands on your hips, and gently lean back as far as is comfortable.","how"],["Then slowly rock your pelvis forward and back ten times, and stop if anything hurts.","how"],["Changing position regularly may help ease the stiffness that builds from sitting.","why"],["If the stiffness keeps coming back, that's the time to get it assessed, and you can book through the link in my bio.","cta"]]},
+method:{lines:[["Does your lower back seize up by three o'clock every workday?","pain"],["If getting through a workday without your back on your mind is the goal, here's how we work on it.","payoff"],["In the clinic we use something we call the desk reset.","method"],["First, we look at how you actually sit and move at work.","how"],["Then we give you three short movements to break up the day.","how"],["Then we check in and adjust them to what you've noticed.","how"],["I've worked mainly with office workers for twelve years, and this is where I start.","proof"],["Comment RESET and I'll send you the movement sheet, or book an assessment through the link in my bio.","cta"]],
+parts:{method:{name:"The desk reset"},cta:{label:"Get the sheet"}}},
+expect:{lines:[["Wondering what actually happens at a first physio appointment for back pain?","question"],["First, we talk about your work, your day and when the pain shows up.","steps"],["Then I check how you move, and we try a couple of movements together.","steps"],["You leave with a short plan you can do at your desk.","steps"],["It takes about 45 minutes, so wear something you can move in.","practical"],["Pain after a fall or an injury needs a GP first.","fit"],["Book online through the link in my bio, and you'll get a short form to fill in before you come.","cta"]]}};
+const STAGES=[["learn","Pick a video"],["build","A few questions"],["draft","Your script"],["polish","Polish it"],["final","Ready to film"]];
+const WORD=["Missing","Weak","Strong"];
+const LOOK={
+strong:{fill:"var(--bg-success,#e3f3ec)",stroke:"var(--text-success,#0f6e56)",ink:"var(--text-success,#0f6e56)",dash:"",mark:" ✓"},
+weak:{fill:"var(--bg-warning,#faeeda)",stroke:"var(--text-warning,#854f0b)",ink:"var(--text-warning,#854f0b)",dash:"5 4",mark:" !"},
+missing:{fill:"none",stroke:"var(--border-stronger,#9a988f)",ink:"var(--text-secondary,#5f5e5a)",dash:"5 4",mark:" ?"},
+drafted:{fill:"var(--bg-neutral,#f1efe8)",stroke:"var(--border-stronger,#9a988f)",ink:"var(--text-primary,#1f1f1f)",dash:"",mark:""}};
+const INK="var(--text-primary,#1f1f1f)",MUTED="var(--text-secondary,#5f5e5a)";
+const stage=STAGES.some(s=>s[0]===D.stage)?D.stage:"learn";
+const sugs=D.suggestions||[],OPEN=(D.openings||[]).slice(0,3);
+const S={type:TYPES[D.type]?D.type:"method",sel:null,view:"new",hook:0,keep:sugs.map(s=>s.on!==false)};
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("vs-svg");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const marks=s=>esc(s).replace(/\[([^\]]{1,90})\]/g,'<span class="vs-ph">[$1]</span>');
+const ty=()=>TYPES[S.type],beats=()=>ty().beats;
+const P=k=>beats().find(b=>b.k===k);
+const num=k=>beats().findIndex(b=>b.k===k)+1;
+function exLines(){return EX[S.type].lines.map(l=>({text:l[0],part:l[1]}));}
+function src(){if(stage==="learn"){const parts={};beats().forEach(b=>parts[b.k]=Object.assign({score:2},(EX[S.type].parts||{})[b.k]));return{parts,lines:exLines()};}return{parts:D.parts||{},lines:D.lines||[]};}
+const part=k=>src().parts[k]||{};
+const partLines=k=>src().lines.filter(l=>l.part===k).map(l=>l.text);
+const ptext=k=>part(k).text||partLines(k).join(" ");
+const has=k=>!!(ptext(k)||part(k).name||(part(k).steps||[]).length);
+function look(k){if(stage==="build")return has(k)?"drafted":"missing";const s=Math.round(+part(k).score||0);return s>=2?"strong":s===1?"weak":"missing";}
+const strongCount=()=>beats().filter(b=>look(b.k)==="strong").length;
+const label=k=>num(k)+" "+P(k).name+(stage==="build"?"":LOOK[look(k)].mark);
+const state=k=>stage==="build"?(look(k)==="drafted"?"drafted":"missing"):WORD[["missing","weak","strong"].indexOf(look(k))];
+function pick(k){S.sel=S.sel===k?null:k;update();}
+function el(n,a,parent){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(parent||svg).appendChild(e);return e;}
+function txt(x,y,s,size,fill,parent,extra){const a=Object.assign({x,y,"font-size":size,style:"fill:"+fill},extra||{});const t=el("text",a,parent);t.textContent=s;return t;}
+function wrap(s,max,n){const w=String(s||"").split(/\s+/);let out=[],line="";w.forEach(x=>{if(line&&(line+" "+x).length>max){out.push(line);line=x;}else line=(line+" "+x).trim();});if(line)out.push(line);if(out.length>n){out=out.slice(0,n);out[n-1]+="…";}return out;}
+function clickable(g,k){g.setAttribute("class","part");g.setAttribute("tabindex","0");g.setAttribute("role","button");g.setAttribute("aria-label",P(k).name+", "+state(k));g.addEventListener("click",()=>pick(k));g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(k);}});}
+function bridge(){
+const w=svg.getBoundingClientRect().width||680,K=Math.max(1,Math.min(1.7,0.8*680/w)),f=n=>Math.round(n*K);
+svg.innerHTML="";
+const ground="var(--bg-neutral,#f1efe8)",edge="var(--border-stronger,#9a988f)";
+el("path",{d:"M0 190 H200 L192 220 L198 250 L186 290 H0 Z",style:"fill:"+ground+";stroke:"+edge,"stroke-width":0.5});
+el("path",{d:"M680 190 H480 L488 220 L482 250 L494 290 H680 Z",style:"fill:"+ground+";stroke:"+edge,"stroke-width":0.5});
+const crossed=look("method")!=="missing"||look("how")!=="missing";
+txt(340,276,crossed?"The gap":"Nothing crosses the gap yet",f(12),MUTED,null,{"text-anchor":"middle"});
+[["pain",12,"Today"],["payoff",492,"What they want"]].forEach(([k,x,where])=>{const L=LOOK[look(k)],g=el("g",{});clickable(g,k);
+el("rect",{x,y:36,width:176,height:142,rx:10,style:"fill:"+L.fill+";stroke:"+L.stroke,"stroke-width":S.sel===k?2:1,"stroke-dasharray":L.dash},g);
+txt(x+12,56,where,f(12),MUTED,g);txt(x+12,56+f(17),label(k),f(12),L.ink,g,{"font-weight":500});
+const t=ptext(k);let y=56+f(17)+f(22);const n=Math.max(1,Math.floor((178-y)/f(17)));
+(t?wrap(t,Math.floor(21/K),n):["?"]).forEach(s=>{txt(x+12,y,s,f(13),t?INK:MUTED,g);y+=f(17);});});
+const R=LOOK[look("proof")],gp=el("g",{});clickable(gp,"proof");
+[206,474].forEach(x=>{el("rect",{x:x-10,y:104,width:20,height:86,fill:"transparent"},gp);el("line",{x1:x,y1:190,x2:x,y2:112,style:"stroke:"+R.stroke,"stroke-width":S.sel==="proof"?4:3,"stroke-dasharray":R.dash},gp);});
+el("path",{d:"M206 112 Q340 186 474 112",fill:"none",style:"stroke:"+R.stroke,"stroke-width":1.5,"stroke-dasharray":R.dash},gp);
+txt(340,172,label("proof"),f(12),R.ink,gp,{"text-anchor":"middle","font-weight":500});
+const M=LOOK[look("method")],gb=el("g",{});clickable(gb,"method");
+el("line",{x1:264,y1:98,x2:206,y2:112,style:"stroke:"+edge,"stroke-width":0.5},gb);el("line",{x1:416,y1:98,x2:474,y2:112,style:"stroke:"+edge,"stroke-width":0.5},gb);
+el("rect",{x:250,y:30,width:180,height:68,rx:8,style:"fill:"+M.fill+";stroke:"+M.stroke,"stroke-width":S.sel==="method"?2:1,"stroke-dasharray":M.dash},gb);
+txt(340,30+f(18),label("method"),f(12),M.ink,gb,{"text-anchor":"middle","font-weight":500});
+const mn=part("method").name||ptext("method");let my=30+f(18)+f(19);
+(mn?wrap(mn,Math.floor(26/K),K>1.3?1:2):["?"]).forEach(s=>{txt(340,my,s,f(13),mn?INK:MUTED,gb,{"text-anchor":"middle","font-weight":500});my+=f(16);});
+const H=LOOK[look("how")],gh=el("g",{});clickable(gh,"how");const hw=part("how"),steps=((hw.steps&&hw.steps.length)?hw.steps:partLines("how").length?partLines("how"):hw.text?[hw.text]:[]).slice(0,5);
+if(!steps.length)el("rect",{x:204,y:184,width:272,height:12,rx:3,style:"fill:none;stroke:"+edge,"stroke-dasharray":"4 4"},gh);
+else{const pw=272/steps.length;steps.forEach((s,i)=>{const x=204+i*pw;el("rect",{x:x+2,y:183,width:pw-4,height:14,rx:3,style:"fill:"+(H.fill==="none"?"none":H.fill)+";stroke:"+H.stroke,"stroke-width":S.sel==="how"?2:1,"stroke-dasharray":H.dash},gh);txt(x+pw/2,194,String(i+1),11,H.ink,gh,{"text-anchor":"middle"});});}
+txt(340,196+f(22),label("how")+(steps.length?" · "+steps.length+(steps.length===1?" step":" steps"):""),f(12),H.ink,gh,{"text-anchor":"middle","font-weight":500});
+const C=LOOK[look("cta")],gc=el("g",{});clickable(gc,"cta");const c=part("cta"),ch=f(13)+f(28);
+el("rect",{x:500,y:202,width:168,height:ch,rx:ch/2,style:"fill:"+C.fill+";stroke:"+C.stroke,"stroke-width":S.sel==="cta"?2:1,"stroke-dasharray":C.dash},gc);
+txt(584,202+f(17),label("cta"),f(11),C.ink,gc,{"text-anchor":"middle","font-weight":500});
+txt(584,202+f(17)+f(17),wrap(c.label||(has("cta")?"Next step":"?"),Math.floor(25/K),1)[0],f(13),has("cta")?INK:MUTED,gc,{"text-anchor":"middle"});
+svg.setAttribute("aria-label","Script bridge. "+(stage==="build"?beats().filter(b=>look(b.k)==="drafted").length+" of 6 parts drafted.":strongCount()+" of 6 parts strong."));}
+function strip(){const box=$("vs-strip");
+if(S.type==="method"){box.style.display="none";svg.style.display="";bridge();return;}
+svg.style.display="none";box.style.display="";
+box.innerHTML=beats().map((b,i)=>{const L=LOOK[look(b.k)],t=ptext(b.k);return'<button type="button" class="vs-beat" data-k="'+b.k+'" aria-pressed="'+(S.sel===b.k)+'" aria-label="'+esc(b.name+", "+state(b.k))+'" style="border:'+(S.sel===b.k?2:1)+'px '+(L.dash?"dashed":"solid")+" "+L.stroke+";background:"+(L.fill==="none"?"transparent":L.fill)+'"><span class="h" style="color:'+L.ink+'">'+(i+1)+" "+esc(b.name)+(stage==="build"?"":L.mark)+'</span><span class="b" style="color:'+(t?INK:MUTED)+'">'+(t?marks(t):"?")+"</span></button>";}).join("");
+box.querySelectorAll("[data-k]").forEach(btn=>btn.onclick=()=>pick(btn.getAttribute("data-k")));}
+function base(){const L=D.lines||[];if(stage==="learn")return exLines();if(stage!=="polish")return L;if(S.view==="old")return L;
+const rep={},ins={},out=[];
+sugs.forEach((s,i)=>{if(!S.keep[i])return;const at=(+s.line||0)-1;if(s.op==="replace")rep[at]=s;else(ins[at]=ins[at]||[]).push(s);});
+(ins[-1]||[]).forEach(s=>out.push({text:s.text,part:s.part,isNew:true}));
+L.forEach((l,i)=>{const r=rep[i];if(r){if(String(r.text||"").trim())out.push({text:r.text,part:r.part||l.part,isNew:true});}else out.push(l);(ins[i]||[]).forEach(s=>out.push({text:s.text,part:s.part,isNew:true}));});return out;}
+function applied(){const L=base().slice();const o=OPEN[S.hook];if(stage!=="learn"&&!(stage==="polish"&&S.view==="old")&&S.hook>0&&o&&L.length)L[0]={text:o.text,part:beats()[0].k,tag:"Opening "+(S.hook+1)};return L;}
+const openText=i=>i===0&&base()[0]?base()[0].text:OPEN[i].text;
+function opening(lines){return ty().early.map(([lab,k,max])=>[lab,max===0?(lines[0]||{}).part===k:lines.slice(0,max+1).some(l=>l.part===k)]);}
+function renderScore(){let h;const big='<div style="font-size:16px;font-weight:500;text-align:center">';
+if(stage==="learn")h=big+esc(ty().name)+' video <span class="vs-k">· '+esc(ty().who)+"</span></div>";
+else if(stage==="build")h=big+"Building your "+esc(ty().name.toLowerCase())+' video <span class="vs-k">· '+beats().filter(b=>look(b.k)==="drafted").length+" of "+beats().length+" parts drafted</span></div>";
+else{const n=strongCount(),b=D.before,n0=b?beats().filter(x=>Math.round(+b[x.k]||0)>=2).length:null,L=applied(),words=L.map(l=>l.text).join(" ").split(/\s+/).filter(Boolean).length,W=D.words||[80,150],ok=words>=W[0]&&words<=W[1];
+h=big+(stage==="final"&&n0!=null&&n0!==n?'<span class="vs-k" style="font-size:15px">'+n0+" to </span>":"")+n+" of "+beats().length+' parts strong <span class="vs-k">· '+esc(ty().name)+" video</span></div>";
+const chip=(good,s)=>'<span class="vs-chip" style="color:'+(good?"var(--text-success,#0f6e56)":"var(--text-warning,#854f0b)")+'">'+(good?"✓ ":"! ")+s+"</span>";
+h+='<div class="vs-row" style="justify-content:center">'+opening(L).map(o=>chip(o[1],o[0])).join("")+chip(ok,words+" words, about "+Math.max(5,Math.round(words/2.5/5)*5)+" seconds")+"</div>";}
+$("vs-score").innerHTML=h;}
+function renderPanel(){let k=S.sel,h="";
+if(!k){if(stage==="build"&&(D.interview||[]).length){$("vs-panel").innerHTML='<div class="vs-card"><div class="vs-k">A few questions</div>'+D.interview.map(q=>{const st=q.state||"todo";return'<div style="display:flex;gap:8px;'+(st==="todo"?"color:"+MUTED:"")+'"><span style="width:16px">'+(st==="done"?"✓":st==="now"?"→":"·")+'</span><span style="flex:1">'+esc(q.label)+(q.answer?' <span class="vs-k">· '+esc(q.answer)+"</span>":"")+"</span></div>";}).join("")+"</div>";return;}
+if(stage==="learn"||stage==="build"){$("vs-panel").innerHTML='<div class="vs-k" style="text-align:center">Select any part to see what it needs.</div>';return;}
+k=beats().map(b=>b.k).reduce((a,b)=>(+part(b).score||0)<(+part(a).score||0)?b:a);}
+const p=part(k),lk=look(k),L=LOOK[lk],b=P(k),scored=stage!=="learn"&&stage!=="build";
+h='<div class="vs-card" style="border-left:3px solid '+L.stroke+';border-radius:0"><div style="font-weight:500">'+num(k)+". "+esc(b.name)+(scored?' <span class="vs-chip" style="color:'+L.ink+';margin-left:6px">'+state(k)+"</span>":"")+"</div>";
+if(p.why&&scored)h+='<div style="margin-top:4px">'+marks(p.why)+"</div>";
+const steps=(p.steps&&p.steps.length)?p.steps:null;
+if(steps)h+='<div class="vs-k" style="margin-top:6px">The steps</div>'+steps.map((s,i)=>"<div>"+(i+1)+". "+marks(s)+"</div>").join("");
+else if(has(k))h+='<div class="vs-k" style="margin-top:6px">'+(stage==="build"?"Drafted":"In the script")+"</div><div>"+marks(k==="method"&&p.name?p.name+(ptext(k)?" · "+ptext(k):""):ptext(k))+"</div>";
+h+='<div class="vs-k" style="margin-top:6px">What it needs</div><div>'+esc(b.need)+'</div><div class="vs-k" style="margin-top:6px">Test</div><div>'+esc(b.test)+'</div><div class="vs-k" style="margin-top:6px">Tip</div><div>'+esc(b.tip)+"</div></div>";
+$("vs-panel").innerHTML=h;}
+function renderCheck(){const c=D.check;if(!c||stage==="learn"||stage==="build"){$("vs-check").innerHTML="";return;}
+const is=c.issues||[];let h='<div class="vs-card" style="border-left:3px solid '+(is.length?"var(--text-warning,#854f0b)":"var(--text-success,#0f6e56)")+';border-radius:0"><div style="font-weight:500">'+esc(c.name||"Rules check")+' <span class="vs-k">· '+(is.length?is.length+" to fix":"nothing to fix")+"</span></div>";
+is.forEach(i=>{h+='<div style="margin-top:8px"><span class="vs-chip" style="color:var(--text-warning,#854f0b)">'+(i.line?"Line "+esc(i.line):"Whole script")+"</span>"+marks(i.text||"")+'<div class="vs-k">'+marks(i.rule||"")+"</div>"+(i.fix?'<div><span class="vs-k">Fix · </span>'+marks(i.fix)+"</div>":"")+"</div>";});
+$("vs-check").innerHTML=h+"</div>";}
+function renderOpenings(){if(stage==="learn"||stage==="build"||!OPEN.length){$("vs-open").innerHTML="";return;}
+let h='<div class="vs-card"><div class="vs-k">'+(OPEN.length>1?"Openings to test. Film all of them, because only the first line changes. Pick the one to post first.":"The opening, with what is on screen and in the shot.")+'</div>';
+OPEN.forEach((o,i)=>{h+='<label style="display:flex;gap:10px;padding:10px 0;border-top:0.5px solid var(--border,#e3e1da)"><input type="radio" name="vs-hook" data-h="'+i+'"'+(S.hook===i?" checked":"")+' style="margin-top:5px;width:16px;height:16px;flex:none"><span style="flex:1;min-width:0"><span class="vs-chip">'+(i+1)+'</span><span class="vs-k">'+esc(o.angle||"")+(i===0?" · in the script":"")+'</span><span style="display:block;font-size:15px;margin-top:2px">'+marks(openText(i))+"</span>"+(o.screen?'<span class="vs-k" style="display:block">On screen · '+marks(o.screen)+"</span>":"")+(o.shot?'<span class="vs-k" style="display:block">Shot · '+marks(o.shot)+"</span>":"")+"</span></label>";});
+$("vs-open").innerHTML=h+"</div>";
+$("vs-open").querySelectorAll("input[data-h]").forEach(r=>r.onchange=()=>{S.hook=+r.getAttribute("data-h");update();});}
+function renderSugs(){if(stage!=="polish"||!sugs.length){$("vs-sugs").innerHTML="";return;}
+let h='<div class="vs-card"><div class="vs-k">Suggested changes · '+S.keep.filter(Boolean).length+" of "+sugs.length+" kept. Untick any you do not want.</div>";
+sugs.forEach((s,i)=>{const where=s.op==="replace"?(String(s.text||"").trim()?"Replace line "+s.line:"Cut line "+s.line):(+s.line||0)<1?"Add at the start":"Add after line "+s.line;
+h+='<label style="display:flex;gap:10px;padding:10px 0;border-top:0.5px solid var(--border,#e3e1da)"><input type="checkbox" data-i="'+i+'"'+(S.keep[i]?" checked":"")+' style="margin-top:5px;width:16px;height:16px;flex:none"><span style="flex:1;min-width:0"><span class="vs-chip">'+(i+1)+'</span><span class="vs-k">'+(P(s.part)?esc(P(s.part).name)+" · ":"")+where+'</span><span style="display:block;font-size:15px;margin-top:2px">'+marks(s.text||"")+"</span>"+(s.why?'<span class="vs-k" style="display:block">'+marks(s.why)+"</span>":"")+"</span></label>";});
+$("vs-sugs").innerHTML=h+"</div>";
+$("vs-sugs").querySelectorAll("input[data-i]").forEach(c=>c.onchange=()=>{S.keep[+c.getAttribute("data-i")]=c.checked;update();});}
+function renderScript(){if(stage==="build"){$("vs-script").innerHTML="";return;}
+const L=applied();if(!L.length){$("vs-script").innerHTML="";return;}
+let h='<div class="vs-card"><div class="vs-row" style="margin:0 0 6px;justify-content:space-between"><span class="vs-k">'+(stage==="final"?"Your script, ready to film":"The script, line by line")+"</span><span>";
+if(stage==="polish")h+=[["old","Original"],["new","With changes"]].map(v=>'<button data-v="'+v[0]+'" class="'+(S.view===v[0]?"on":"")+'" style="font-size:12px;padding:3px 10px;margin-left:6px">'+v[1]+"</button>").join("");
+if(stage==="final")h+='<button id="vs-copy" style="font-size:12px;padding:3px 10px">Copy script</button>';
+h+="</span></div>";let ph=false;const grey='<span class="vs-chip" style="color:'+MUTED+'">';
+L.forEach((l,i)=>{const b=P(l.part);if(/\[[^\]]+\]/.test(l.text))ph=true;
+h+='<div class="vs-ln'+(S.sel&&l.part===S.sel?" sel":"")+'" style="border-left-color:'+(b?LOOK[look(l.part)].stroke:"transparent")+'"><span class="n">'+(i+1)+'</span><span class="t">'+marks(l.text)+'</span><span style="white-space:nowrap">'+grey+(b?esc(b.name):"Extra")+"</span>"+(l.tag?'<span class="vs-chip" style="color:var(--text-success,#0f6e56)">'+esc(l.tag)+"</span>":l.isNew?'<span class="vs-chip" style="color:var(--text-success,#0f6e56)">New</span>':"")+"</span></div>";});
+const miss=beats().filter(b=>!L.some(l=>l.part===b.k));
+if(miss.length)h+='<div class="vs-k" style="margin-top:6px">Not in the script yet · '+miss.map(b=>esc(b.name.toLowerCase())).join(", ")+"</div>";
+if(ph)h+='<div class="vs-k" style="margin-top:4px"><span class="vs-ph">[Brackets]</span> mark details only you know. Fill them in before you film.</div>';
+$("vs-script").innerHTML=h+"</div>";
+$("vs-script").querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.getAttribute("data-v");update();});
+const cp=$("vs-copy");if(cp)cp.onclick=()=>{const t=L.map(l=>l.text).join("\n")+(OPEN.length?"\n\n"+(OPEN.length>1?"Openings to test (only the first line changes):":"Opening:")+"\n"+OPEN.map((o,i)=>(i+1)+". "+openText(i)+(o.screen?" (on screen: "+o.screen+")":"")).join("\n"):"");const done=()=>cp.textContent="Copied",fail=()=>cp.textContent="Select the lines to copy";try{navigator.clipboard.writeText(t).then(done,fail);}catch(e){fail();}};}
+function message(x){let p=x.prompt;const bits=[];if(x.withChoices){if(stage==="polish"&&sugs.length){const k=[];S.keep.forEach((v,i)=>{if(v)k.push(i+1);});bits.push("keep changes: "+(k.join(", ")||"none"));}if(OPEN.length>1)bits.push("opening: "+(S.hook+1));}if(stage==="learn"&&x.withType)bits.push(ty().name);return bits.length?p+" ("+bits.join("; ")+")":p;}
+function renderActions(){const a=D.actions||[],can=typeof window.sendPrompt==="function";
+$("vs-actions").innerHTML=a.map((x,i)=>can?'<button data-a="'+i+'">'+esc(x.label)+" ↗</button>":'<span class="vs-k">Next, tell Claude "'+esc(message(x))+'"</span>').join("");
+if(can)$("vs-actions").querySelectorAll("button").forEach(b=>b.onclick=()=>window.sendPrompt(message(a[+b.getAttribute("data-a")])));}
+function renderTypes(){const box=$("vs-types");if(stage!=="learn"){box.innerHTML="";return;}
+box.style.justifyContent="center";box.innerHTML=ORDER.map(t=>'<button data-t="'+t+'" class="'+(S.type===t?"on":"")+'">'+TYPES[t].name+"</button>").join("");
+box.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.type=b.getAttribute("data-t");S.sel=null;renderTypes();update();});}
+function renderSteps(){const at=STAGES.map(s=>s[0]).indexOf(stage);$("vs-steps").innerHTML=STAGES.map((s,i)=>'<span class="vs-pill'+(i===at?" on":"")+'">'+(i<at?"✓ ":(i+1)+" ")+s[1]+"</span>").join("");}
+function renderHead(){const inHost=!!getComputedStyle(document.documentElement).getPropertyValue("--text-primary").trim();$("vs-head").innerHTML=inHost?"":'<div style="font-size:18px;font-weight:500">Video script'+(D.title?" · "+esc(D.title):"")+"</div>";}
+function update(){strip();renderScore();renderPanel();renderCheck();renderOpenings();renderSugs();renderScript();renderActions();}
+renderHead();renderSteps();renderTypes();update();
+let lastW=0;window.addEventListener("resize",()=>{const w=Math.round(svg.getBoundingClientRect().width);if(S.type==="method"&&Math.abs(w-lastW)>40){lastW=w;bridge();}});
+})();
+</script>

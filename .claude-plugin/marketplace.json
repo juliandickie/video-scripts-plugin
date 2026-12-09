@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "video-scripts-plugin",
+  "description": "Standalone single-plugin marketplace for Video Scripts - plan, write and check short talking-to-camera videos that bring enquiries.",
+  "owner": {
+    "name": "Julian Dickie"
+  },
+  "plugins": [
+    {
+      "name": "video-scripts",
+      "description": "Plan, write and check short talking-to-camera videos that bring enquiries, for professionals and service businesses. Builds a brief once, matches each video to how ready the viewer is, scores the script on a drawing, and writes the filming brief. Applies AHPRA's advertising rules for Australian registered health practitioners and Queensland's rules for real estate agents.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Julian Dickie"
+      },
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "scripts",
+        "reels",
+        "tiktok",
+        "youtube-shorts",
+        "talking-head",
+        "content",
+        "marketing",
+        "ahpra",
+        "real-estate"
+      ],
+      "category": "content-creation",
+      "source": "./"
+    }
+  ]
+}
