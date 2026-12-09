@@ -24,6 +24,15 @@ node tests/drawing.test.mjs
 3. Add a dated entry to `CHANGELOG.md`.
 4. Commit and push to main. Installs pick up the change only when the version rises.
 
+## Gotchas (2026-12-10)
+
+- `claude plugin validate .` passes with two expected warnings: CLAUDE.md is not loaded as plugin context, and there is no icon. `--strict` fails on the icon warning alone.
+- Before the first save in Anthropic's developer portal, add a square PNG at `.claude-plugin/icon.png` (512 to 2048 px, under 2 MB). The portal takes the icon only once.
+- `drawing.html` is a fragment. To view it in a browser, wrap it as SKILL.md's "As a page" step says, with `<meta charset="utf-8">`, or its symbols show garbled.
+- Every `<` inside the drawing's vs-data JSON is written as `\u003c`, so script text cannot close the data block. A suggestion's line number is read as a whole number before it reaches the page.
+- `claude plugin update` needs the plugin's name, for example `claude plugin update video-scripts@video-scripts-plugin`.
+- To see what a session loads without changing any settings, run `claude -p --plugin-dir . "List every skill whose name contains video-scripts"`.
+
 ## Text rules
 
 Australian English. No em dashes or en dashes, straight quotes only, and no colons in headings. Plain language, with paragraphs of no more than six sentences.
